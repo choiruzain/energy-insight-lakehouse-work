@@ -18,16 +18,6 @@ for name, url in targets.items():
 
 # COMMAND ----------
 
-# Daily average demand and price across the quarter
-daily = (silver.groupBy(F.date_trunc("day", "settlement_ts").alias("day"))
-    .agg(F.round(F.avg("demand_mw"), 1).alias("avg_demand_mw"),
-         F.round(F.avg("price_mwh"), 2).alias("avg_price_mwh"))
-    .orderBy("day"))
-
-display(daily)
-
-# COMMAND ----------
-
 # requests fetches web pages
 import requests
 
@@ -106,6 +96,16 @@ monthly = (silver.groupBy("month")
     .orderBy("month"))
 
 display(monthly)
+
+# COMMAND ----------
+
+# Daily average demand and price across the quarter
+daily = (silver.groupBy(F.date_trunc("day", "settlement_ts").alias("day"))
+    .agg(F.round(F.avg("demand_mw"), 1).alias("avg_demand_mw"),
+         F.round(F.avg("price_mwh"), 2).alias("avg_price_mwh"))
+    .orderBy("day"))
+
+display(daily)
 
 # COMMAND ----------
 
@@ -278,42 +278,28 @@ assert s_counts["bronze"] == s_counts["silver"] + s_counts["rejected"]
 # MAGIC %md
 # MAGIC # Victorian electricity prices and demand, April–June 2025
 # MAGIC
-# MAGIC Average wholesale electricity prices in Victoria more than tripled in June 2025. The month averaged $264.60/MWh — roughly 3.5 times the April ($74.76) and May ($78.04) averages — and the highest single 5-minute price in the quarter, $17,500/MWh, occurred in June. Over the same period average demand climbed 32%, from 4,457 MW in April to 5,869 MW in June. The findings below come from 26,208 five-minute trading intervals for the VIC1 region, ingested from AEMO's public price-and-demand files into the lakehouse table `workspace.grid.bronze_price_demand`. :citation[notebook_cell.8a0085a1-20be-4509-940e-8aa137b1726c]
+# MAGIC In June 2025 the average wholesale price was $264.60/MWh, about 3.4 times
+# MAGIC May ($78.04) and 3.5 times April ($74.76). The highest 5-minute price was
+# MAGIC $17,500/MWh, on 12 June.
 # MAGIC
-# MAGIC ## June brought a severe price spike
+# MAGIC ## Price
+# MAGIC The three dearest days, by daily average price:
 # MAGIC
-# MAGIC The quarter's price story is a story of one month. April and May averaged about $75–78 per MWh, but June averaged $264.60. The worst days were 12 June, with a daily average of $1,786.18/MWh, and 26 June, at $2,048.73/MWh, with 11 June not far behind at $603.84/MWh. :citation[notebook_cell.e6c956c9-10df-4ace-a5f2-d9160d391cfc]
+# MAGIC | Day | Average price ($/MWh) | Average demand (MW) |
+# MAGIC |---|---|---|
+# MAGIC | 26 June | 2,048.73 | 6,600 |
+# MAGIC | 12 June | 1,786.18 | 6,279 |
+# MAGIC | 11 June | 603.84 | 6,151 |
 # MAGIC
-# MAGIC The daily average price stayed in a narrow band through April and May before the June spikes lifted it far above anything seen earlier in the quarter.
+# MAGIC Daily averages were below zero on 4, 5, 6 and 26 May.
 # MAGIC
-# MAGIC :::{embed}
-# MAGIC notebook-output/v1/cell/e6c956c9-10df-4ace-a5f2-d9160d391cfc/visualization/2a0ac58c-1ebb-406e-a008-c508ef8d0ac2
-# MAGIC :::
+# MAGIC ## Demand
+# MAGIC Average demand rose each month: 4,457 MW, 5,035 MW, then 5,869 MW.
+# MAGIC High demand alone doesn't explain the spikes. 25 June had the third-highest
+# MAGIC demand, but its average price was only $86.60/MWh.
 # MAGIC
-# MAGIC The monthly summary shows the same picture at a glance, including the sharp jump in both the average and the maximum price in June:
-# MAGIC
-# MAGIC :::{embed}
-# MAGIC notebook-output/v1/cell/8a0085a1-20be-4509-940e-8aa137b1726c/result/0
-# MAGIC :::
-# MAGIC
-# MAGIC ## Demand rose steadily through the quarter
-# MAGIC
-# MAGIC Average demand grew every month: 4,456.8 MW in April, 5,035.5 MW in May and 5,869.3 MW in June — a 32% rise from April to June. The two series move together: the quarter's highest-demand days, above 6,500 MW, fall in the second half of June, alongside the sharpest price spikes. :citation[notebook_cell.8a0085a1-20be-4509-940e-8aa137b1726c]
-# MAGIC
-# MAGIC :::{embed}
-# MAGIC notebook-output/v1/cell/e6c956c9-10df-4ace-a5f2-d9160d391cfc/visualization/3cae7e0e-9a26-44e6-b6ab-395a28e86a31
-# MAGIC :::
-# MAGIC
-# MAGIC ## Prices also went negative
-# MAGIC
-# MAGIC Before the June spike, the market dipped the other way: daily average prices fell below zero on three consecutive days in early May — 4 May (−$8.59/MWh), 5 May (−$9.30/MWh) and 6 May (−$3.48/MWh) — and again on 26 May (−$3.44/MWh). The cheapest single 5-minute interval in the quarter was −$62.95/MWh in May. :citation[notebook_cell.e6c956c9-10df-4ace-a5f2-d9160d391cfc]
-# MAGIC
-# MAGIC ## Data and pipeline
-# MAGIC
-# MAGIC Three monthly CSV files for the VIC1 region — April, May and June 2025, about 388–400 KB each — were downloaded from AEMO's price-and-demand archive into the Unity Catalog volume `/Volumes/workspace/grid/raw`. :citation[notebook_cell.bb881c7d-76de-4649-ac30-548f28cebd08] All 26,208 rows were then loaded into the bronze Delta table `workspace.grid.bronze_price_demand` with every column stored as text, preserving the raw data exactly as published. :citation[notebook_cell.fdd97e97-0bd2-4a63-90ba-27803f9022a5] The analysis above casts demand (MW) and price ($/MWh) to numbers and aggregates them by month and day. :citation[notebook_cell.8a0085a1-20be-4509-940e-8aa137b1726c]
-# MAGIC
-# MAGIC ## Scope and limitations
-# MAGIC
-# MAGIC * The data covers a single region (VIC1) and one quarter, 1 April to 30 June 2025. The June file also carries the single midnight interval of 1 July, which appears as its own one-interval row in the monthly summary and is not part of the quarterly comparisons.
-# MAGIC * Prices are 5-minute trading values (RRP in $/MWh) and demand is total sent-out demand in MW, as published in AEMO's five-column file format. :citation[notebook_cell.fdd97e97-0bd2-4a63-90ba-27803f9022a5]
-# MAGIC * With only one quarter of data, the June spike can be described but not yet compared against other seasons or years.
+# MAGIC ## Data and limits
+# MAGIC - Source: AEMO price and demand files for Victoria (VIC1), 26,208 rows.
+# MAGIC - Daily and monthly averages here use calendar dates. The Gold table uses
+# MAGIC   market days, so its daily figures differ slightly.
+# MAGIC - One region and one quarter only, so this doesn't show seasonal patterns.
