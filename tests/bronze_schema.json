@@ -1,0 +1,1 @@
+[["REGION", "string"], ["SETTLEMENTDATE", "string"], ["TOTALDEMAND", "string"], ["RRP", "string"], ["PERIODTYPE", "string"], ["source_file", "string"], ["loaded_at", "timestamp"]]
