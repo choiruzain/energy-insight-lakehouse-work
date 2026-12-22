@@ -1,4 +1,5 @@
 # Runs the PySpark tests on every push and pull request. No AEMO data is needed.
+# On main, after the tests pass, it deploys the Asset Bundle to Databricks.
 name: Tests
 
 on:
@@ -25,3 +26,22 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y pandoc
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
+
+  deploy:
+    # Only after the tests pass, and only for pushes to main: a merged pull request, or a direct push
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Pinned to the CLI version this bundle was tested with
+      - uses: databricks/setup-cli@v1.32.0
+      # The address and token come from GitHub secrets, never from the repo
+      - run: databricks bundle validate
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      - run: databricks bundle deploy
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
