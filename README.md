@@ -21,6 +21,8 @@ On 12 June 2025 the price reached $17,500 per MWh. Demand peaked higher the next
 | 5 | Comments and tags on every Silver and Gold table; a reader group that can read Gold only; lineage from raw file to dashboard | [notes](notes/day-05/notes.md) |
 | 6 | The pipeline and Job as an Asset Bundle, deployed by GitHub Actions after the tests pass | [notes](notes/day-06/notes.md) |
 
+**Analysis:** [Why did Victoria's price hit $17,500?](analysis/vic-price-spike.md) A year of data shows spikes are 0.12% of the time but 20% of the spot cost, and that on 12 June prices rose across the whole market at once while demand was high but ordinary, pointing to the supply side.
+
 ![Monthly average price and half-hours above $5,000, by region](notes/day-04/dashboard.png)
 
 ![Lineage: raw files to Bronze, Silver, Gold and the dashboard](notes/day-05/lineage.png)
