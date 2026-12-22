@@ -1,10 +1,27 @@
 # Energy Insight Lakehouse
 
+[![Tests and deploy](https://github.com/choiruzain/energy-insight-lakehouse-work/actions/workflows/tests.yml/badge.svg)](https://github.com/choiruzain/energy-insight-lakehouse-work/actions/workflows/tests.yml)
+
 Explains electricity price spikes in Victoria, Australia, using public market data and the regulator's reports.
 
-This is my own build of the [Energy Insight Lakehouse course](https://github.com/choiruzain/energy-insight-lakehouse-course). The course has the step-by-step walkthrough for each day; this repository has the result: code, pipeline, tests, notes and screenshots.
+This is my own build of the [Energy Insight Lakehouse course](https://github.com/choiruzain/energy-insight-lakehouse-course), which I designed and tested. The course has step-by-step walkthroughs for Days 0 to 7; this repository has the result: code, pipeline, tests, notes and screenshots. A small personal project, in progress.
 
 **Status:** Days 1 to 7 of 14 done (23 December 2026). The pipeline runs in Databricks Free Edition: quality rules, Gold tables, a dashboard, a scheduled Job, governance, and automatic deployment from GitHub. The document assistant and Azure come next.
+
+## Evidence at a glance
+
+| What it shows | The evidence |
+|---|---|
+| Automated testing and deployment | Every push to `main` runs the tests, then deploys the pipeline and Job to Databricks as an Asset Bundle: [run history](https://github.com/choiruzain/energy-insight-lakehouse-work/actions/workflows/tests.yml?query=branch%3Amain), [workflow](.github/workflows/tests.yml), [bundle](databricks.yml) |
+| Tests | 14 tests on the cleaning rules (broken dates, missing values, duplicates, negative prices, midnight) and the Bronze schema: [tests/](tests) |
+| Incremental loading with Structured Streaming | Auto Loader loaded 60 files and 525,600 rows; a second run added 0 files and 0 rows: [Day 2 notes](notes/day-02/notes.md), [code](notebooks/day02_autoloader.py) |
+| Data quality, no rows lost | 6 quality rules; 525,600 rows checked, 0 rejected; every rejected row keeps its reason: [Day 3 notes](notes/day-03/notes.md), [pipeline](notebooks/nem_quality.py) |
+| Safe re-runs | MERGE into `price_spikes`: the first run added 154 rows, the second changed nothing: [Day 3 notes](notes/day-03/notes.md) |
+| Accuracy against a published source | Victoria, April to June 2025: 15 half-hours above $5,000, the same as the regulator's report: [Day 1 notes](notes/day-01/notes.md) |
+| Monitoring | The Job checks each region in Gold for missing or incomplete days and emails on failure; its daily schedule is paused, so it runs when started: [check](notebooks/day04_check.py), [Job](resources/nem_daily.job.yml) |
+| Governance | Comments and tags, a reader group limited to Gold, lineage from file to dashboard: [Day 5 notes](notes/day-05/notes.md) |
+| Analysis | Spikes are 0.12% of the time but 20% of the spot cost: [the analysis](analysis/vic-price-spike.md), [queries](analysis/queries.sql) |
+| How the work was done | One Issue per day (Days 1 to 7); from Day 2, every change went through a pull request merged after the tests passed: [pull requests](https://github.com/choiruzain/energy-insight-lakehouse-work/pulls?q=is%3Apr+is%3Amerged), [Issues](https://github.com/choiruzain/energy-insight-lakehouse-work/issues?q=is%3Aissue) |
 
 ![Price and demand in Victoria on 12 June 2025](docs/images/spike-2025-06-12.png)
 
