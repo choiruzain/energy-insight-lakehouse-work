@@ -2,7 +2,9 @@
 
 Explains electricity price spikes in Victoria, Australia, using public market data and the regulator's reports.
 
-**Status:** Days 1 to 6 of 14 done (22 December 2026). The pipeline runs in Databricks Free Edition: quality rules, Gold tables, a dashboard, a scheduled Job, governance, and automatic deployment from GitHub. The document assistant and Azure come next.
+This is my own build of the [Energy Insight Lakehouse course](https://github.com/choiruzain/energy-insight-lakehouse-course). The course has the step-by-step walkthrough for each day; this repository has the result: code, pipeline, tests, notes and screenshots.
+
+**Status:** Days 1 to 7 of 14 done (23 December 2026). The pipeline runs in Databricks Free Edition: quality rules, Gold tables, a dashboard, a scheduled Job, governance, and automatic deployment from GitHub. The document assistant and Azure come next.
 
 ![Price and demand in Victoria on 12 June 2025](docs/images/spike-2025-06-12.png)
 
@@ -12,14 +14,16 @@ On 12 June 2025 the price reached $17,500 per MWh. Demand peaked higher the next
 
 ![What is built after Day 6: AEMO files flow through Bronze, the nem_quality pipeline, Silver and Gold to a dashboard. A Job runs it; GitHub Actions deploys it. Planned parts are dashed](docs/images/architecture-built.png)
 
-| Day | Built | Proof |
-|---|---|---|
-| 1 | Bronze, Silver and Gold tables for Victoria, April to June 2025 | [notes](notes/day-01/notes.md) |
-| 2 | Auto Loader: a full year for 5 regions, loading only new files | [notes](notes/day-02/notes.md) |
-| 3 | Lakeflow pipeline `nem_quality` with 6 quality rules; 525,600 rows checked, 0 rejected; `price_spikes`, updated by a MERGE that is safe to re-run | [notes](notes/day-03/notes.md) |
-| 4 | Monthly Gold table, a 3-chart dashboard, liquid clustering (200 files to 1), and the `nem_daily` Job with a missing-day check and failure email | [notes](notes/day-04/notes.md) |
-| 5 | Comments and tags on every Silver and Gold table; a reader group that can read Gold only; lineage from raw file to dashboard | [notes](notes/day-05/notes.md) |
-| 6 | The pipeline and Job as an Asset Bundle, deployed by GitHub Actions after the tests pass | [notes](notes/day-06/notes.md) |
+| Day | Built | Proof | Walkthrough |
+|---|---|---|---|
+| 0 | Optional: Spark on your own cloud server. Not done here; `make run` runs the same Spark checks on a laptop | none | [Day 0](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-00.md) |
+| 1 | Bronze, Silver and Gold tables for Victoria, April to June 2025 | [notes](notes/day-01/notes.md) | [Day 1](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-01.md) |
+| 2 | Auto Loader as a Spark Structured Streaming query: a full year for 5 regions, loading only new files, with a checkpoint so a second run adds 0 rows | [notes](notes/day-02/notes.md) | [Day 2](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-02.md) |
+| 3 | Lakeflow pipeline `nem_quality` with 6 quality rules; 525,600 rows checked, 0 rejected; `price_spikes`, updated by a MERGE that is safe to re-run | [notes](notes/day-03/notes.md) | [Day 3](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-03.md) |
+| 4 | Monthly Gold table, a 3-chart dashboard, liquid clustering (200 files to 1), and the `nem_daily` Job with a missing-day check and failure email | [notes](notes/day-04/notes.md) | [Day 4](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-04.md) |
+| 5 | Comments and tags on every Silver and Gold table; a reader group that can read Gold only; lineage from raw file to dashboard | [notes](notes/day-05/notes.md) | [Day 5](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-05.md) |
+| 6 | The pipeline and Job as an Asset Bundle, deployed by GitHub Actions after the tests pass | [notes](notes/day-06/notes.md) | [Day 6](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-06.md) |
+| 7 | This README, the as-built diagram above, and the analysis below | this page | [Day 7](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-07.md) |
 
 **Analysis:** [Why did Victoria's price hit $17,500?](analysis/vic-price-spike.md) A year of data shows spikes are 0.12% of the time but 20% of the spot cost, and that on 12 June prices rose across the whole market at once while demand was high but ordinary, pointing to the supply side.
 
@@ -69,6 +73,8 @@ make chart   # draw the chart above
 | `local/` | Runs the rules on this computer |
 | `scripts/` | Downloads the data |
 | `tests/` | Tests for the cleaning rules |
+| `analysis/` | The $17,500 analysis, its queries and charts |
+| `docs/images/` | Diagrams and charts used on this page |
 
 The tables follow three layers: **Bronze** keeps the rows as published, **Silver** holds checked rows, and **Gold** has one row per region and day, per region and month, or per region and half-hour above $5,000.
 
