@@ -1,0 +1,6 @@
+title: Energy Insight Lakehouse
+description: Why Victoria's electricity price hit $17,500, built as a lakehouse on Databricks with an AI assistant, Terraform and a forecast.
+theme: jekyll-theme-minimal
+exclude:
+  - "images/*.html"
+  - "images/*.pdf"

@@ -6,7 +6,9 @@ Explains electricity price spikes in Victoria, Australia, using public market da
 
 This is my own build of the [Energy Insight Lakehouse course](https://github.com/choiruzain/energy-insight-lakehouse-course), which I designed and tested. The course has step-by-step walkthroughs for Days 0 to 7; this repository has the result: code, pipeline, tests, notes and screenshots. A small personal project, in progress.
 
-**Status:** Days 1 to 7 of 14 done (23 December 2026). The pipeline runs in Databricks Free Edition: quality rules, Gold tables, a dashboard, a scheduled Job, governance, and automatic deployment from GitHub. The document assistant and Azure come next.
+**Project page:** [the whole story, Days 0 to 14](https://choiruzain.github.io/energy-insight-lakehouse-work/), with findings, one short story per day, costs and limits.
+
+**Status:** all 14 days done (24 December 2026). This repository holds the code for Days 0 to 7: quality rules, Gold tables, a dashboard, a scheduled Job, governance, and automatic deployment from GitHub. The code for Days 8 to 13 (the document assistant, Terraform and the forecast) is in the course repository's solutions, and the project page links each day.
 
 ## Evidence at a glance
 
@@ -33,7 +35,7 @@ On 12 June 2025 the price reached $17,500 per MWh. Demand peaked higher the next
 
 | Day | Built | Proof | Walkthrough |
 |---|---|---|---|
-| 0 | Optional: Spark on your own cloud server. Not done here; `make run` runs the same Spark checks on a laptop | none | [Day 0](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-00.md) |
+| 0 | Optional: Apache Spark 4.3.0 on my own Always Free Oracle Cloud server (Ubuntu, SSH, swap, a US$0.01 budget alert); `make run` runs the local pipeline on a laptop | [notes](notes/day-00/notes.md) | [Day 0](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-00.md) |
 | 1 | Bronze, Silver and Gold tables for Victoria, April to June 2025 | [notes](notes/day-01/notes.md) | [Day 1](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-01.md) |
 | 2 | Auto Loader as a Spark Structured Streaming query: a full year for 5 regions, loading only new files, with a checkpoint so a second run adds 0 rows | [notes](notes/day-02/notes.md) | [Day 2](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-02.md) |
 | 3 | Lakeflow pipeline `nem_quality` with 6 quality rules; 525,600 rows checked, 0 rejected; `price_spikes`, updated by a MERGE that is safe to re-run | [notes](notes/day-03/notes.md) | [Day 3](https://github.com/choiruzain/energy-insight-lakehouse-course/blob/main/docs/labs/day-03.md) |
